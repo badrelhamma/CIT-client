@@ -9,7 +9,6 @@ export const ACTOR_LINES = [
 ] as const;
 
 const EMPTY_VALUE = "—";
-const NOT_ENGAGED = "Non engagé";
 
 export interface LocalisationInput {
   highwayId: string;
@@ -123,10 +122,16 @@ export interface BilanVictimes {
   tues: number;
 }
 
+function isFilled(value: string | null | undefined): boolean {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 && trimmed !== EMPTY_VALUE;
+}
+
 export function buildBilanSuffixLines(suffix: BilanSuffix): string[] {
   const lines: string[] = [];
 
   const actorStatuses = new Map<string, string>();
+  const actionStatus = suffix.actionStatusLabel.trim();
   for (const rawLabel of suffix.actorLabels) {
     const actor = canonicalActorLine(rawLabel);
     if (!actor) continue;
@@ -134,48 +139,51 @@ export function buildBilanSuffixLines(suffix: BilanSuffix): string[] {
       suffix.actorStatuses && typeof suffix.actorStatuses[actor] === "string"
         ? suffix.actorStatuses[actor]?.trim()
         : "";
-    actorStatuses.set(
-      actor,
-      explicit || suffix.actionStatusLabel.trim() || NOT_ENGAGED,
-    );
+    const status = explicit || actionStatus;
+    if (status && status !== EMPTY_VALUE) actorStatuses.set(actor, status);
   }
   if (suffix.actorStatuses) {
     for (const actor of ACTOR_LINES) {
       const explicit = suffix.actorStatuses[actor]?.trim();
-      if (explicit) actorStatuses.set(actor, explicit);
+      if (explicit && explicit !== EMPTY_VALUE) actorStatuses.set(actor, explicit);
     }
   }
 
   const actionValue =
     (suffix.actionLabel ?? "").trim() ||
-    suffix.actionStatusLabel.trim() ||
-    (actorStatuses.size > 0
-      ? Array.from(actorStatuses.keys()).join(", ")
-      : "Aucun intervenant");
-  lines.push(`Action : ${orDash(actionValue)}`);
+    actionStatus ||
+    (actorStatuses.size > 0 ? Array.from(actorStatuses.keys()).join(", ") : "");
+  if (isFilled(actionValue)) lines.push(`Action : ${actionValue}`);
 
   for (const actor of ACTOR_LINES) {
-    lines.push(`${actor} : ${actorStatuses.get(actor) ?? NOT_ENGAGED}`);
+    const status = actorStatuses.get(actor);
+    if (isFilled(status)) lines.push(`${actor} : ${status}`);
   }
 
-  const impactText =
-    suffix.trafficJamMeters != null && suffix.trafficJamMeters > 0
-      ? `${orDash(suffix.impactLabel)} · ${suffix.trafficJamMeters} m`
-      : orDash(suffix.impactLabel);
-  lines.push(`Impact sur la circulation : ${impactText}`);
+  const impactLabel = (suffix.impactLabel ?? "").trim();
+  if (isFilled(impactLabel)) {
+    const impactText =
+      suffix.trafficJamMeters != null && suffix.trafficJamMeters > 0
+        ? `${impactLabel} · ${suffix.trafficJamMeters} m`
+        : impactLabel;
+    lines.push(`Impact sur la circulation : ${impactText}`);
+  }
 
-  lines.push(`Voie impactée : ${orDash(suffix.laneLabel)}`);
-  lines.push(`Circulation via : ${orDash(suffix.circulationViaLabel)}`);
+  if (isFilled(suffix.laneLabel)) {
+    lines.push(`Voie impactée : ${suffix.laneLabel.trim()}`);
+  }
+  if (isFilled(suffix.circulationViaLabel)) {
+    lines.push(`Circulation via : ${(suffix.circulationViaLabel ?? "").trim()}`);
+  }
 
-  lines.push(
-    `Dégâts : ${
-      suffix.damageLabels.length > 0
-        ? suffix.damageLabels.join(", ")
-        : "Aucun dégât signalé"
-    }`,
-  );
+  const damageLabels = suffix.damageLabels
+    .map((label) => label.trim())
+    .filter((label) => isFilled(label));
+  if (damageLabels.length > 0) {
+    lines.push(`Dégâts : ${damageLabels.join(", ")}`);
+  }
 
-  /* Bilan provisoire : uniquement les valeurs supérieures à 0. */
+  /* Bilan provisoire : uniquement quand au moins une valeur > 0 est saisie. */
   const parts: string[] = [];
   if (suffix.victimes) {
     if (suffix.victimes.bl > 0) parts.push(`${suffix.victimes.bl} BL`);
@@ -183,7 +191,7 @@ export function buildBilanSuffixLines(suffix: BilanSuffix): string[] {
     if (suffix.victimes.tues > 0)
       parts.push(`${suffix.victimes.tues} Tué${suffix.victimes.tues > 1 ? "s" : ""}`);
   }
-  lines.push(`Bilan provisoire : ${parts.length > 0 ? parts.join(" · ") : EMPTY_VALUE}`);
+  if (parts.length > 0) lines.push(`Bilan provisoire : ${parts.join(" · ")}`);
 
   return lines;
 }
@@ -227,18 +235,13 @@ export function buildBilanMessage(input: BilanMessageInput): string {
       ? `${input.statusEmoji.trim()} `
       : "⏳ ";
 
-  const firstLine = `${input.colorEmoji} ${input.bilanLabel}`.trim();
-  const lines = [
-    firstLine,
-    input.locationLine?.trim() || `📍 Localisation : ${EMPTY_VALUE}`,
-    `Détection : ${
-      input.sources && input.sources.length > 0
-        ? input.sources.join(", ")
-        : EMPTY_VALUE
-    }`,
-    `${statusPrefix}État : ${orDash(input.statusLabel)}`,
-    ...buildBilanSuffixLines(input),
-  ];
+  const lines = [`${input.colorEmoji} ${input.bilanLabel}`.trim()];
+  const locationLine = input.locationLine?.trim();
+  if (locationLine) lines.push(locationLine);
+  const sources = (input.sources ?? []).map((s) => s.trim()).filter(Boolean);
+  if (sources.length > 0) lines.push(`Détection : ${sources.join(", ")}`);
+  lines.push(`${statusPrefix}État : ${orDash(input.statusLabel)}`);
+  lines.push(...buildBilanSuffixLines(input));
 
   return lines.join("\n");
 }

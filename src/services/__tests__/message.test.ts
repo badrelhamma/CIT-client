@@ -109,9 +109,7 @@ describe("buildBilanMessage", () => {
       "⏳ État : Confirmé",
       "Action : sur place",
       "Patrouilleur : sur place",
-      "Dépannage : Non engagé",
       "Gendarmerie Royale : sur place",
-      "Protection Civile : Non engagé",
       "Impact sur la circulation : Ralentissement",
       "Voie impactée : Voie 2",
       "Circulation via : Voie rapide",
@@ -136,9 +134,11 @@ describe("buildBilanMessage", () => {
     });
     expect(defaut).toContain("⏳ État : Intervention en cours");
     expect(defaut).toContain("Impact sur la circulation : Bouchon · 1500 m");
-    expect(defaut).toContain("📍 Localisation : —");
-    expect(defaut).toContain("Détection : —");
+    expect(defaut).not.toContain("📍 Localisation");
+    expect(defaut).not.toContain("Détection");
     expect(defaut).toContain("Action : sur place");
+    expect(defaut).not.toContain("Circulation via");
+    expect(defaut).not.toContain("Bilan provisoire");
 
     const avecEmoji = buildBilanMessage({
       colorEmoji: "🟠",
@@ -169,8 +169,8 @@ describe("buildBilanMessage", () => {
 
     expect(result).toContain("Gendarmerie Royale : en route");
     expect(result).toContain("Protection Civile : en route");
-    expect(result).toContain("Patrouilleur : Non engagé");
-    expect(result).toContain("Dépannage : Non engagé");
+    expect(result).not.toContain("Patrouilleur :");
+    expect(result).not.toContain("Dépannage :");
   });
 
   it("accepte des statuts individuels par intervenant", () => {
@@ -190,7 +190,7 @@ describe("buildBilanMessage", () => {
     expect(result).toContain("Dépannage : en route");
   });
 
-  it("affiche des valeurs par défaut quand aucun choix n'est fait", () => {
+  it("n'affiche pas les lignes vides du modèle", () => {
     const result = buildBilanMessage({
       colorEmoji: "🟡",
       bilanLabel: "Feu sur TPC",
@@ -202,12 +202,21 @@ describe("buildBilanMessage", () => {
       actionStatusLabel: "sur place",
     });
 
-    expect(result).toContain("Impact sur la circulation : —");
-    expect(result).toContain("Voie impactée : —");
-    expect(result).toContain("Circulation via : —");
-    expect(result).toContain("Dégâts : Aucun dégât signalé");
-    expect(result).toContain("Bilan provisoire : —");
-    expect(result).toContain("Patrouilleur : Non engagé");
+    const expected = [
+      "🟡 Feu sur TPC",
+      "⏳ État : Confirmé",
+      "Action : sur place",
+    ].join("\n");
+    expect(result).toBe(expected);
+    expect(result).not.toContain("Impact sur la circulation");
+    expect(result).not.toContain("Voie impactée");
+    expect(result).not.toContain("Circulation via");
+    expect(result).not.toContain("Dégâts");
+    expect(result).not.toContain("Bilan provisoire");
+    expect(result).not.toContain("Patrouilleur");
+    expect(result).not.toContain("Dépannage");
+    expect(result).not.toContain("Gendarmerie Royale");
+    expect(result).not.toContain("Protection Civile");
   });
 
   it("n'affiche que les valeurs de victimes supérieures à 0", () => {
