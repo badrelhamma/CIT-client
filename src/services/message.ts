@@ -17,15 +17,18 @@ export interface LocalisationInput {
   destination?: string | null;
 }
 
-/** Ligne de localisation normalisée : `📍 Localisation : Axe / PK / repère / sens`. */
+/** Ligne de localisation normalisée :
+ *  `📍 Localisation : Axe / PK / repère ➡️ sens`. */
 export function buildLocalisationLine(input: LocalisationInput): string {
   const parts = [
     input.highwayId,
     `PK ${formatPkKm(input.pk)}`,
     (input.location ?? "").trim(),
-    (input.destination ?? "").trim(),
   ].filter((part) => part.length > 0);
-  return `📍 Localisation : ${parts.join(" / ")}`;
+  const destination = (input.destination ?? "").trim();
+  return `📍 Localisation : ${parts.join(" / ")}${
+    destination ? ` ➡️ ${destination}` : ""
+  }`;
 }
 
 function orDash(value: string | null | undefined): string {
@@ -75,17 +78,9 @@ export function buildAdmMessage(input: AdmMessageInput): string {
   const sourceLine = input.sources.length
     ? `*Détection* : ${input.sources.join(", ")}`
     : "";
-  const localisation = [
-    input.highwayId,
-    `PK ${formatPkKm(input.pk)}`,
-    (input.location ?? "").trim(),
-  ]
-    .filter((part) => part.length > 0)
-    .join(" / ");
-  const destination = (input.destination ?? "").trim();
   const lines = [
     `${input.colorEmoji} *${input.typeLabel}*`.trim(),
-    `📍 *${localisation}${destination ? ` ➡️ ${destination}` : ""}*`,
+    buildLocalisationLine(input),
   ];
   if (sourceLine) lines.push(sourceLine);
   lines.push(`⏳ *${input.statusLabel}*`);

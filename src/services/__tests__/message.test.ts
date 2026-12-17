@@ -6,21 +6,23 @@ import {
 } from "../message";
 
 describe("buildLocalisationLine", () => {
-  it("formate Axe / PK / repère / sens", () => {
+  it("formate Axe / PK / repère ➡️ sens", () => {
     expect(
       buildLocalisationLine({
-        highwayId: "A2",
-        pk: 358070,
-        location: "02 km après Guercif",
+        highwayId: "A5",
+        pk: 171000,
+        location: "11 km après Aire de services M'Nasra",
         destination: "Rabat",
       }),
-    ).toBe("📍 Localisation : A2 / PK 358 / 02 km après Guercif / Rabat");
+    ).toBe(
+      "📍 Localisation : A5 / PK 171 / 11 km après Aire de services M'Nasra ➡️ Rabat",
+    );
   });
 
   it("omet les segments vides", () => {
     expect(
       buildLocalisationLine({ highwayId: "A1", pk: 42500, destination: "Safi" }),
-    ).toBe("📍 Localisation : A1 / PK 42 / Safi");
+    ).toBe("📍 Localisation : A1 / PK 42 ➡️ Safi");
   });
 });
 
@@ -39,7 +41,7 @@ describe("buildAdmMessage", () => {
 
     const expected = [
       "🟡 *Accident d'un seul véhicule léger*",
-      "📍 *A2 / PK 358 / 02 km après Guercif ➡️ Rabat*",
+      "📍 Localisation : A2 / PK 358 / 02 km après Guercif ➡️ Rabat",
       "*Détection* : Caméra",
       "⏳ *En cours de confirmation*",
     ].join("\n");
@@ -104,7 +106,7 @@ describe("buildBilanMessage", () => {
 
     const expected = [
       "🟡 Collision entre 2 VL",
-      "📍 Localisation : A2 / PK 358 / 02 km avant Guercif / Rabat",
+      "📍 Localisation : A2 / PK 358 / 02 km avant Guercif ➡️ Rabat",
       "Détection : Caméra",
       "⏳ État : Confirmé",
       "Action : sur place",
