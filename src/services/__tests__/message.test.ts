@@ -202,12 +202,9 @@ describe("buildBilanMessage", () => {
       actionStatusLabel: "sur place",
     });
 
-    const expected = [
-      "🟡 Feu sur TPC",
-      "⏳ État : Confirmé",
-      "Action : sur place",
-    ].join("\n");
+    const expected = ["🟡 Feu sur TPC", "⏳ État : Confirmé"].join("\n");
     expect(result).toBe(expected);
+    expect(result).not.toContain("Action");
     expect(result).not.toContain("Impact sur la circulation");
     expect(result).not.toContain("Voie impactée");
     expect(result).not.toContain("Circulation via");

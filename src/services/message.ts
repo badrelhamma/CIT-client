@@ -149,10 +149,14 @@ export function buildBilanSuffixLines(suffix: BilanSuffix): string[] {
     }
   }
 
+  /* La ligne Action n'est diffusée que si des intervenants sont réellement
+   *  mobilisés (ou qu'un libellé d'action explicite est fourni). */
+  const explicitAction = (suffix.actionLabel ?? "").trim();
   const actionValue =
-    (suffix.actionLabel ?? "").trim() ||
-    actionStatus ||
-    (actorStatuses.size > 0 ? Array.from(actorStatuses.keys()).join(", ") : "");
+    explicitAction ||
+    (actorStatuses.size > 0
+      ? actionStatus || Array.from(actorStatuses.keys()).join(", ")
+      : "");
   if (isFilled(actionValue)) lines.push(`Action : ${actionValue}`);
 
   for (const actor of ACTOR_LINES) {
