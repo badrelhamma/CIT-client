@@ -70,46 +70,27 @@ export interface AdmMessageInput extends LocalisationInput {
   bilan?: BilanSuffix | null;
 }
 
-function buildHeaderLines(
-  colorEmoji: string,
-  typeLabel: string,
-  input: LocalisationInput,
-  sources: string[],
-  statusEmoji: string,
-  statusLabel: string,
-): string[] {
-  return [
-    `${colorEmoji} ${typeLabel}`.trim(),
-    buildLocalisationLine(input),
-    `Détection : ${sources.length > 0 ? sources.join(", ") : EMPTY_VALUE}`,
-    `${statusEmoji}État : ${orDash(statusLabel)}`,
-  ];
-}
-
-/** Lignes vides du modèle normalisé (message de recherche sans bilan). */
-export function emptyBilanLines(): string[] {
-  return [
-    "Action :",
-    ...ACTOR_LINES.map((actor) => `${actor} :`),
-    "Impact sur la circulation :",
-    "Voie impactée :",
-    "Circulation via :",
-    "Dégâts :",
-    "Bilan provisoire :",
-  ];
-}
-
+/** Message diffusé dans l'état « En cours de confirmation » : format simple
+ *  sans la trame complète du bilan (réservée à l'état « Confirmé »). */
 export function buildAdmMessage(input: AdmMessageInput): string {
-  const lines = buildHeaderLines(
-    input.colorEmoji,
-    input.typeLabel,
-    input,
-    input.sources,
-    "⏳ ",
-    input.statusLabel,
-  );
+  const sourceLine = input.sources.length
+    ? `*Détection* : ${input.sources.join(", ")}`
+    : "";
+  const localisation = [
+    input.highwayId,
+    `PK ${formatPkKm(input.pk)}`,
+    (input.location ?? "").trim(),
+  ]
+    .filter((part) => part.length > 0)
+    .join(" / ");
+  const destination = (input.destination ?? "").trim();
+  const lines = [
+    `${input.colorEmoji} *${input.typeLabel}*`.trim(),
+    `📍 *${localisation}${destination ? ` ➡️ ${destination}` : ""}*`,
+  ];
+  if (sourceLine) lines.push(sourceLine);
+  lines.push(`⏳ *${input.statusLabel}*`);
   if (input.bilan) lines.push(...buildBilanSuffixLines(input.bilan));
-  else lines.push(...emptyBilanLines());
   return lines.join("\n");
 }
 

@@ -3,21 +3,7 @@ import {
   buildAdmMessage,
   buildBilanMessage,
   buildLocalisationLine,
-  emptyBilanLines,
 } from "../message";
-
-const EMPTY_SUFFIX = [
-  "Action :",
-  "Patrouilleur :",
-  "Dépannage :",
-  "Gendarmerie Royale :",
-  "Protection Civile :",
-  "Impact sur la circulation :",
-  "Voie impactée :",
-  "Circulation via :",
-  "Dégâts :",
-  "Bilan provisoire :",
-];
 
 describe("buildLocalisationLine", () => {
   it("formate Axe / PK / repère / sens", () => {
@@ -39,7 +25,7 @@ describe("buildLocalisationLine", () => {
 });
 
 describe("buildAdmMessage", () => {
-  it("produit le message normalisé du scénario A2 PK 358+070", () => {
+  it("garde le format simple en état « En cours de confirmation »", () => {
     const result = buildAdmMessage({
       colorEmoji: "🟡",
       typeLabel: "Accident d'un seul véhicule léger",
@@ -52,11 +38,10 @@ describe("buildAdmMessage", () => {
     });
 
     const expected = [
-      "🟡 Accident d'un seul véhicule léger",
-      "📍 Localisation : A2 / PK 358 / 02 km après Guercif / Rabat",
-      "Détection : Caméra",
-      "⏳ État : En cours de confirmation",
-      ...EMPTY_SUFFIX,
+      "🟡 *Accident d'un seul véhicule léger*",
+      "📍 *A2 / PK 358 / 02 km après Guercif ➡️ Rabat*",
+      "*Détection* : Caméra",
+      "⏳ *En cours de confirmation*",
     ].join("\n");
 
     expect(result).toBe(expected);
@@ -74,10 +59,10 @@ describe("buildAdmMessage", () => {
       statusLabel: "Confirmé",
     });
 
-    expect(result).toContain("Détection : Patrouille, usager 5050");
+    expect(result).toContain("*Détection* : Patrouille, usager 5050");
   });
 
-  it("affiche un tiret quand aucune source n'est renseignée", () => {
+  it("omet la ligne détection si aucune source", () => {
     const result = buildAdmMessage({
       colorEmoji: "🟠",
       typeLabel: "Panne",
@@ -89,66 +74,8 @@ describe("buildAdmMessage", () => {
       statusLabel: "Événement levé",
     });
 
-    expect(result).toContain("Détection : —");
-    expect(result).toContain("⏳ État : Événement levé");
-  });
-
-  it("ajoute les lignes normalisées du Bilan au message Recherche", () => {
-    const result = buildAdmMessage({
-      colorEmoji: "🟡",
-      typeLabel: "Collision entre 2 VL",
-      highwayId: "A2",
-      pk: 358070,
-      location: "02 km avant Guercif",
-      destination: "Rabat",
-      sources: ["Patrouille"],
-      statusLabel: "Confirmé",
-      bilan: {
-        laneLabel: "Voie 2",
-        circulationViaLabel: "Voie rapide",
-        impactLabel: "Ralentissement",
-        damageLabels: ["Matériels", "Corporels"],
-        victimes: { bl: 2, bg: 1, tues: 0 },
-        actorLabels: ["Patrouilleur", "Gendarmerie"],
-        actionStatusLabel: "sur place",
-      },
-    });
-
-    const expected = [
-      "🟡 Collision entre 2 VL",
-      "📍 Localisation : A2 / PK 358 / 02 km avant Guercif / Rabat",
-      "Détection : Patrouille",
-      "⏳ État : Confirmé",
-      "Action : sur place",
-      "Patrouilleur : sur place",
-      "Dépannage : Non engagé",
-      "Gendarmerie Royale : sur place",
-      "Protection Civile : Non engagé",
-      "Impact sur la circulation : Ralentissement",
-      "Voie impactée : Voie 2",
-      "Circulation via : Voie rapide",
-      "Dégâts : Matériels, Corporels",
-      "Bilan provisoire : 2 BL · 1 BG",
-    ].join("\n");
-
-    expect(result).toBe(expected);
-  });
-
-  it("garde la trame normalisée complète sans bilan", () => {
-    const result = buildAdmMessage({
-      colorEmoji: "🟠",
-      typeLabel: "Panne",
-      highwayId: "A3",
-      pk: 100000,
-      location: "05 km avant Berrechid",
-      destination: "Agadir",
-      sources: ["Caméra"],
-      statusLabel: "En cours de confirmation",
-    });
-
-    expect(result.split("\n")).toHaveLength(14);
-    expect(result).toContain("⏳ État : En cours de confirmation");
-    expect(result.endsWith(emptyBilanLines().join("\n"))).toBe(true);
+    expect(result).not.toContain("Détection");
+    expect(result.split("\n")).toHaveLength(3);
   });
 });
 
