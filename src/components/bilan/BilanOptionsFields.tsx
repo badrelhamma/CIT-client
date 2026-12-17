@@ -99,6 +99,19 @@ export function BilanOptionsFields({ opts }: BilanOptionsFieldsProps) {
 
       <Card className="mb-4">
         <h3 className="mb-4 text-base font-bold text-adm-700">
+          Circulation via
+        </h3>
+        <Field label="Voie(s) de circulation">
+          <LaneSelector
+            lanes={opts.lanes}
+            selected={opts.circulationViaIds}
+            onToggle={opts.toggleCirculationVia}
+          />
+        </Field>
+      </Card>
+
+      <Card className="mb-4">
+        <h3 className="mb-4 text-base font-bold text-adm-700">
           Impact sur la circulation
         </h3>
         <Field label="Impact">

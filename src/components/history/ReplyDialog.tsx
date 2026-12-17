@@ -23,7 +23,10 @@ import {
   randomPk,
   type LocationResult,
 } from "@/services/location";
-import { buildBilanMessage } from "@/services/message";
+import {
+  buildBilanMessage,
+  buildLocalisationLine,
+} from "@/services/message";
 import { copyText, waShareUrl } from "@/services/share";
 import type {
   Catalogs,
@@ -96,6 +99,28 @@ export function ReplyDialog({
       ? formatPk(searchedPk)
       : null;
 
+  const locationLine = useMemo(() => {
+    if (!highway || searchedPk === null || locationText === null) return null;
+    return buildLocalisationLine({
+      highwayId: highway.id,
+      pk: searchedPk,
+      location: locationText,
+      destination: destText,
+    });
+  }, [highway, searchedPk, locationText, destText]);
+
+  const sourceLabels = useMemo(
+    () =>
+      (event.sourceIds ?? [])
+        .map(
+          (id) =>
+            catalogs.detectionSources?.data?.find((s) => s.id === id)?.label ??
+            "",
+        )
+        .filter((label) => label.length > 0),
+    [event.sourceIds, catalogs.detectionSources],
+  );
+
   const bilanMessage = useMemo(() => {
     if (bilanOpts.vehiclesMissing) return null;
     if (!bilanOpts.bilanLabel || !colorDef || !status) return null;
@@ -104,6 +129,8 @@ export function ReplyDialog({
       bilanLabel: messageTypeLabel,
       statusLabel: status.label,
       confirmedPkLabel,
+      locationLine,
+      sources: sourceLabels,
       ...bilanOpts.suffix,
     });
   }, [
@@ -113,6 +140,8 @@ export function ReplyDialog({
     colorDef,
     status,
     confirmedPkLabel,
+    locationLine,
+    sourceLabels,
     messageTypeLabel,
   ]);
 

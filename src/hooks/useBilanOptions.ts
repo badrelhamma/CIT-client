@@ -14,6 +14,7 @@ export function useBilanOptions(catalogs: Catalogs | null) {
   const [count, setCount] = useState<number | null>(null);
   const [customText, setCustomText] = useState("");
   const [laneIds, setLaneIds] = useState<string[]>([]);
+  const [circulationViaIds, setCirculationViaIds] = useState<string[]>([]);
   const [impactId, setImpactId] = useState("");
   const [bouchonMeters, setBouchonMeters] = useState("");
   const [damageIds, setDamageIds] = useState<string[]>([]);
@@ -80,6 +81,14 @@ export function useBilanOptions(catalogs: Catalogs | null) {
     [laneIds, catalogs],
   );
 
+  const circulationViaLabels = useMemo(
+    () =>
+      circulationViaIds.map(
+        (id) => catalogs?.lanes?.data?.find((l) => l.id === id)?.label ?? id,
+      ),
+    [circulationViaIds, catalogs],
+  );
+
   const damageLabels = useMemo(
     () =>
       damageIds.map(
@@ -109,6 +118,8 @@ export function useBilanOptions(catalogs: Catalogs | null) {
   const suffix: BilanSuffix = useMemo(
     () => ({
       laneLabel: laneLabels.length > 0 ? laneLabels.join(", ") : "—",
+      circulationViaLabel:
+        circulationViaLabels.length > 0 ? circulationViaLabels.join(", ") : "—",
       impactLabel: impactLabel || "—",
       trafficJamMeters: trafficJamMeters > 0 ? trafficJamMeters : null,
       damageLabels,
@@ -118,6 +129,7 @@ export function useBilanOptions(catalogs: Catalogs | null) {
     }),
     [
       laneLabels,
+      circulationViaLabels,
       impactLabel,
       trafficJamMeters,
       damageLabels,
@@ -134,6 +146,7 @@ export function useBilanOptions(catalogs: Catalogs | null) {
     setCount(null);
     setCustomText("");
     setLaneIds([]);
+    setCirculationViaIds([]);
     setImpactId("");
     setBouchonMeters("");
     setDamageIds([]);
@@ -156,6 +169,9 @@ export function useBilanOptions(catalogs: Catalogs | null) {
     setCustomText,
     laneIds,
     toggleLane: toggleId(laneIds, setLaneIds),
+    circulationViaIds,
+    toggleCirculationVia: toggleId(circulationViaIds, setCirculationViaIds),
+    circulationViaLabels,
     impactId,
     setImpactId,
     bouchonMeters,
@@ -199,6 +215,7 @@ export function toBilanData(opts: BilanOptionsApi): BilanData {
     vehicles: opts.vehicles,
     vehicleCount: opts.count,
     lane: opts.laneLabels.join(", "),
+    circulationVia: opts.circulationViaLabels.join(", "),
     impact: opts.impactLabel,
     trafficJamMeters: opts.trafficJamMeters > 0 ? opts.trafficJamMeters : null,
     damages: opts.damageLabels,

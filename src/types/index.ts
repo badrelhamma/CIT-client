@@ -136,6 +136,7 @@ export interface BilanData {
   vehicles?: string[];
   vehicleCount?: number | null;
   lane?: string;
+  circulationVia?: string;
   impact?: string;
   trafficJamMeters?: number | null;
   damages?: string[];

@@ -83,20 +83,16 @@
       "label": "Patrouilleur"
     },
     {
-      "id": "gendarmerie",
-      "label": "Gendarmerie"
-    },
-    {
-      "id": "ambulance",
-      "label": "Ambulance"
-    },
-    {
       "id": "depannage",
       "label": "Dépannage"
     },
     {
-      "id": "pompiers",
-      "label": "Pompiers"
+      "id": "gendarmerie",
+      "label": "Gendarmerie Royale"
+    },
+    {
+      "id": "protection-civile",
+      "label": "Protection Civile"
     }
   ],
   "actionStatuses": [

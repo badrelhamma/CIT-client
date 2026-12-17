@@ -36,6 +36,10 @@ function strip(value: string): string {
   return value.replace(/^\*+|\*+$/g, "").replace(/\s+/g, " ").trim();
 }
 
+function isDash(value: string): boolean {
+  return /^[—–-]+$/.test(strip(value));
+}
+
 /** Extrait les véhicules (et le nombre) d'un libellé de bilan en le comparant
  *  aux gabarits (`?` → véhicules, `nbr` → nombre en toutes lettres). */
 export function extractVehicles(
@@ -102,7 +106,8 @@ export function parseBilanText(
     let match: RegExpMatchArray | null;
 
     if ((match = line.match(/\*?Voie impactée\*?\s*:\s*(.+)$/i))) {
-      result.lane = strip(match[1]);
+      const value = strip(match[1]);
+      result.lane = isDash(value) ? "" : value;
       continue;
     }
     if (/^\*?Aucun dégât signalé\*?/i.test(line)) {
@@ -110,12 +115,13 @@ export function parseBilanText(
       continue;
     }
     if ((match = line.match(/\*?Dégâts\*?\s*:\s*(.+)$/i))) {
-      result.damages = strip(match[1]);
+      const value = strip(match[1]);
+      result.damages = isDash(value) ? "" : value;
       continue;
     }
     if ((match = line.match(/\*?Impact(?: sur la circulation)?\*?\s*:\s*(.+)$/i))) {
       const value = strip(match[1]);
-      result.impact = value;
+      result.impact = isDash(value) ? "" : value;
       const meters = value.match(/(\d[\d\s]*)\s*m\b/i);
       if (meters) {
         const parsedMeters = Number(meters[1].replace(/\s/g, ""));
@@ -124,7 +130,9 @@ export function parseBilanText(
       continue;
     }
     if ((match = line.match(/\*?(?:Bilan provisoire|Bilan)\*?\s*:\s*(.+)$/i))) {
-      const victims = parseVictimes(strip(match[1]));
+      const value = strip(match[1]);
+      if (isDash(value)) continue;
+      const victims = parseVictimes(value);
       result.bl = victims.bl;
       result.bg = victims.bg;
       result.tues = victims.tues;
@@ -136,6 +144,16 @@ export function parseBilanText(
   const title = text.match(/\*([^*]+)\*/);
   if (title) {
     result.label = title[1].trim();
+  } else {
+    const firstLine = text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0);
+    if (firstLine) {
+      result.label = firstLine.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+    }
+  }
+  if (result.label) {
     const { vehicles } = extractVehicles(result.label, templates);
     result.vehicles = vehicles;
   }

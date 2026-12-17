@@ -32,7 +32,11 @@ import {
   randomPk,
   type LocationResult,
 } from "@/services/location";
-import { buildAdmMessage, buildBilanMessage } from "@/services/message";
+import {
+  buildAdmMessage,
+  buildBilanMessage,
+  buildLocalisationLine,
+} from "@/services/message";
 import { exportBilanPdf } from "@/services/pdf";
 import { copyText, waShareUrl } from "@/services/share";
 import type {
@@ -254,26 +258,32 @@ export function EventScreen() {
   );
 
   const locationLine = useMemo(() => {
-    if (
-      status?.id !== "confirme" ||
-      !highway ||
-      searchedPk === null ||
-      locationText === null
-    ) {
-      return null;
-    }
-    return `📍 *${highway.id} / PK ${formatPkKm(searchedPk)} / ${locationText} ➡️ ${destText}*`;
-  }, [status, highway, searchedPk, locationText, destText]);
+    if (!highway || searchedPk === null || locationText === null) return null;
+    return buildLocalisationLine({
+      highwayId: highway.id,
+      pk: searchedPk,
+      location: locationText,
+      destination: destText,
+    });
+  }, [highway, searchedPk, locationText, destText]);
 
   const bilanMessage = useMemo(() => {
     if (bilanOpts.vehiclesMissing) return null;
     if (!bilanOpts.bilanLabel || !color || !eventReady || !status) return null;
+    const sources = sourceIds
+      .map(
+        (id) =>
+          catalogs?.detectionSources?.data?.find((s) => s.id === id)?.label ??
+          "",
+      )
+      .filter((label) => label.length > 0);
     return buildBilanMessage({
       colorEmoji: color.emoji,
       bilanLabel: bilanOpts.bilanLabel,
       statusLabel: status.label,
       confirmedPkLabel,
       locationLine,
+      sources,
       ...bilanOpts.suffix,
     });
   }, [
@@ -285,6 +295,8 @@ export function EventScreen() {
     status,
     confirmedPkLabel,
     locationLine,
+    sourceIds,
+    catalogs,
   ]);
 
   async function persistSearchMessage(): Promise<string | null> {
