@@ -214,14 +214,12 @@ export interface BilanMessageInput extends BilanSuffix {
  * Génère le message ADM normalisé partagé sur WhatsApp :
  *
  * 🔴 Collision entre 2 VL
- * 📍 Localisation : A2 / PK 358 / 02 km avant Guercif / Rabat
+ * 📍 Localisation : A5 / PK 171 / 11 km après Aire de services M'Nasra ➡️ Rabat
  * Détection : Caméra
  * ⏳ État : Confirmé
  * Action : sur place
  * Patrouilleur : sur place
- * Dépannage : Non engagé
- * Gendarmerie Royale : Non engagé
- * Protection Civile : Non engagé
+ * Gendarmerie Royale : sur place
  * Impact sur la circulation : Ralentissement
  * Voie impactée : Voie 2
  * Circulation via : Voie rapide

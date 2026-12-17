@@ -82,6 +82,33 @@ describe("buildAdmMessage", () => {
 });
 
 describe("buildBilanMessage", () => {
+  it("utilise la ligne Localisation unifiée en état Confirmé (A5 PK 171)", () => {
+    const result = buildBilanMessage({
+      colorEmoji: "🟠",
+      bilanLabel: "Panne",
+      statusLabel: "Confirmé",
+      locationLine: buildLocalisationLine({
+        highwayId: "A5",
+        pk: 171000,
+        location: "11 km après Aire de services M'Nasra",
+        destination: "Rabat",
+      }),
+      sources: ["Patrouille"],
+      laneLabel: "—",
+      impactLabel: "—",
+      damageLabels: [],
+      actorLabels: [],
+      actionStatusLabel: "",
+    });
+
+    expect(result.split("\n")).toEqual([
+      "🟠 Panne",
+      "📍 Localisation : A5 / PK 171 / 11 km après Aire de services M'Nasra ➡️ Rabat",
+      "Détection : Patrouille",
+      "⏳ État : Confirmé",
+    ]);
+  });
+
   it("reproduit le modèle WhatsApp normalisé", () => {
     const result = buildBilanMessage({
       colorEmoji: "🟡",
