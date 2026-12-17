@@ -231,9 +231,13 @@ describe("buildBilanMessage", () => {
       actionStatusLabel: "sur place",
     });
 
-    const expected = ["🟡 Feu sur TPC", "⏳ État : Confirmé"].join("\n");
+    const expected = [
+      "🟡 Feu sur TPC",
+      "⏳ État : Confirmé",
+      "Action : sur place",
+    ].join("\n");
     expect(result).toBe(expected);
-    expect(result).not.toContain("Action");
+    expect(result).toContain("Action : sur place");
     expect(result).not.toContain("Impact sur la circulation");
     expect(result).not.toContain("Voie impactée");
     expect(result).not.toContain("Circulation via");
@@ -243,6 +247,21 @@ describe("buildBilanMessage", () => {
     expect(result).not.toContain("Dépannage");
     expect(result).not.toContain("Gendarmerie Royale");
     expect(result).not.toContain("Protection Civile");
+  });
+
+  it("omet la ligne Action quand aucune position ni intervenant n'est renseigné", () => {
+    const result = buildBilanMessage({
+      colorEmoji: "🟡",
+      bilanLabel: "Feu sur TPC",
+      statusLabel: "Confirmé",
+      laneLabel: "—",
+      impactLabel: "—",
+      damageLabels: [],
+      actorLabels: [],
+      actionStatusLabel: "",
+    });
+
+    expect(result).not.toContain("Action");
   });
 
   it("n'affiche que les valeurs de victimes supérieures à 0", () => {

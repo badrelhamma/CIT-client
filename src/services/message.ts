@@ -144,13 +144,15 @@ export function buildBilanSuffixLines(suffix: BilanSuffix): string[] {
     }
   }
 
-  /* La ligne Action n'est diffusée que si des intervenants sont réellement
-   *  mobilisés (ou qu'un libellé d'action explicite est fourni). */
+  /* La ligne Action reprend le libellé explicite ou la position choisie
+   *  (« sur place », « en route »), même sans intervenant coché, puis à
+   *  défaut les intervenants mobilisés. */
   const explicitAction = (suffix.actionLabel ?? "").trim();
   const actionValue =
     explicitAction ||
+    actionStatus ||
     (actorStatuses.size > 0
-      ? actionStatus || Array.from(actorStatuses.keys()).join(", ")
+      ? Array.from(actorStatuses.keys()).join(", ")
       : "");
   if (isFilled(actionValue)) lines.push(`Action : ${actionValue}`);
 
